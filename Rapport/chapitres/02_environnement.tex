@@ -1,0 +1,44 @@
+\chapter{Environnement technique commun}
+% Source : db-environment/docker-compose.yml et db-environment/README.md
+
+\section{Architecture}
+Toutes les bases de données et l'outil d'analyse sont déployés dans des conteneurs Docker, décrits dans un fichier unique \fichier{db-environment/docker-compose.yml}. Les six conteneurs partagent le réseau Docker créé par Compose et se joignent entre eux par leur nom.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/architecture}
+  \caption{Architecture de l'environnement de travail}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Services déployés}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Service} & \textbf{Image} & \textbf{Conteneur} & \textbf{Port(s)} \\
+    \midrule
+    PostgreSQL + pgvector & \texttt{pgvector/pgvector:pg16} & \texttt{postgres\_db} & 5432 \\
+    MongoDB & \texttt{mongo:9.0.4} & \texttt{mongo\_db} & 27017 \\
+    Redis & \texttt{redis:8.10.3} & \texttt{redis\_db} & 6379 \\
+    Cassandra & \texttt{cassandra:5.0.9} & \texttt{cassandra\_db} & 9042 \\
+    Neo4j & \texttt{neo4j:2026.10.1} & \texttt{neo4j\_db} & 7474, 7687 \\
+    RStudio & \texttt{rocker/rstudio:4.6.1} & \texttt{rstudio\_env} & 8787 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Accès et travail en réseau local}
+Chaque membre disposait de son propre environnement Docker et pratiquait en \emph{local} sur sa machine. Nous avons aussi travaillé sur un environnement partagé : les conteneurs d'une machine hôte, auxquels les autres membres se connectaient depuis le réseau local (accès \emph{externe}).
+
+Cela fonctionne parce que chaque service publie son port sur toutes les interfaces de la machine hôte : depuis un autre poste, on accède par exemple à PostgreSQL à l'adresse \texttt{<IP de l'hôte>:5432}.
+
+\afaire{Commande ou capture d'une connexion externe (ex. : psql -h <IP> -p 5432 -U ...) et ce qu'elle a permis (travailler sur la même base, comparer les résultats).}
+
+Les identifiants sont restés simples (par exemple \texttt{rstudio}/\texttt{password} pour RStudio) : nous avons fait ce choix pour travailler facilement sur un réseau que nous maîtrisions.
+
+Nous avions aussi envisagé le VPN Tailscale pour travailler à distance ; faute de temps, nous sommes restés sur le réseau local.
+
+\section{Partage de fichiers}
+Les données des conteneurs sont stockées dans des \emph{volumes} : des dossiers de la machine hôte montés dans les conteneurs. Par exemple, la ligne \texttt{./rstudio/home:/home/rstudio} rend le dossier de travail de RStudio directement accessible depuis l'hôte, ce qui permet de récupérer les graphiques exportés sans sortir du conteneur.
+
+Les volumes de PostgreSQL, MongoDB, Cassandra et Neo4j assurent la \emph{persistance} : les données survivent à l'arrêt ou à la suppression des conteneurs. Redis n'a pas de volume dans notre configuration : ses données sont perdues si le conteneur est supprimé.

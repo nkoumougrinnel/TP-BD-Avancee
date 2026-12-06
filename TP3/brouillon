@@ -1,0 +1,280 @@
+
+---
+
+## 0. Le problème de départ
+
+Avec les profils (B2), on a vu :
+- **47,8 %** des entrepreneurs sont peu satisfaits, contre **28,3 %** pour l'ensemble des clients ;
+- **31 %** des étudiants sont très satisfaits, contre **21,7 %** pour l'ensemble.
+
+On a donc envie de conclure : « les entrepreneurs sont mécontents, il faut leur faire une offre ».
+
+**Le problème :** on n'a que 23 entrepreneurs. Avec si peu de monde, des différences peuvent apparaître **par pur hasard**, même si le métier ne joue aucun rôle.
+
+La vraie question est donc : **la différence qu'on voit est-elle trop grande pour être due au hasard ?**
+
+---
+
+## 1. L'intuition : la pièce de monnaie
+
+Tu lances une pièce **10 fois** et tu obtiens **6 piles**. Est-elle truquée ?
+Non. 6 sur 10, ça arrive tout le temps avec une pièce normale. Ce n'est pas assez pour accuser la pièce.
+
+Tu la lances **1000 fois** et tu obtiens **600 piles**. Là, c'est presque impossible avec une pièce normale. Elle est truquée.
+
+Dans les deux cas, on a 60 % de piles. **Ce qui change, c'est la quantité de données.** Le khi-deux fait exactement ce raisonnement, mais pour un tableau au lieu d'une pièce.
+
+---
+
+## 2. Construire le « monde sans lien » (les effectifs attendus)
+
+Pour savoir si nos chiffres sont anormaux, il faut d'abord savoir à quoi ils **ressembleraient s'il n'y avait aucun lien** entre le métier et la satisfaction.
+
+S'il n'y avait aucun lien, les entrepreneurs seraient insatisfaits **dans la même proportion que tout le monde**, soit 28,3 %.
+
+```
+Entrepreneurs attendus "Faible" = 23 entrepreneurs × 28,3 %
+                                = 6,52 clients
+```
+
+On peut écrire le même calcul avec les totaux du tableau :
+
+```
+Attendu = (total de la ligne × total de la colonne) / nombre total de clients
+        = (23 × 34) / 120
+        = 6,52
+```
+
+C'est la même chose, car 34 / 120 = 28,3 %.
+
+On fait ce calcul pour les 12 cases. On obtient ainsi un tableau **imaginaire**, celui du monde où le métier n'a aucune influence.
+
+| | Elevee | Faible | Moyenne |
+|---|---|---|---|
+| Entrepreneur | 4,98 | 6,52 | 11,50 |
+| Etudiant | 6,28 | 8,22 | 14,50 |
+| Fonctionnaire | 5,42 | 7,08 | 12,50 |
+| Salarie_prive | 9,32 | 12,18 | 21,50 |
+
+*(En R : `chisq.test(tab_afc)$expected`)*
+
+Les effectifs ne sont pas des nombres entiers ? Normal : c'est une moyenne théorique, pas des vrais clients.
+
+---
+
+## 3. Comparer le réel et l'imaginaire, case par case
+
+Le tableau réel (B1) contient **11** entrepreneurs « Faible ». Le monde sans lien en prévoit **6,52**.
+
+```
+Écart = 11 - 6,52 = +4,48
+```
+
+On ne peut pas simplement additionner les écarts des 12 cases. Les écarts positifs et négatifs s'annuleraient : la somme fait toujours 0, car il y a autant de clients dans les deux tableaux. On transforme donc chaque écart en deux temps.
+
+**a) On met l'écart au carré**, pour qu'il soit toujours positif :
+```
+4,48 × 4,48 = 20,1
+```
+
+**b) On divise par l'attendu**, pour relativiser :
+```
+20,1 / 6,52 = 3,08
+```
+
+Pourquoi diviser ? Un écart de 4 clients quand on en attendait 6, c'est énorme : presque le double. Un écart de 4 quand on en attendait 100, c'est négligeable. Diviser par l'attendu met tous les écarts à la même échelle.
+
+---
+
+## 4. Additionner les 12 cases : c'est le khi-deux
+
+```
+khi-deux = somme sur les 12 cases de (observé - attendu)² / attendu
+         = 7,44
+```
+
+Ce chiffre unique résume **l'écart total** entre notre tableau réel et le monde sans lien.
+- khi-deux = 0 : le tableau réel est identique au monde sans lien.
+- Plus il est grand, plus on s'en éloigne.
+
+D'où vient ce 7,44 ?
+
+| Catégorie | Part du khi-deux | En % |
+|---|---|---|
+| Entrepreneur | 4,34 | **58 %** |
+| Etudiant | 2,45 | **33 %** |
+| Salarie_prive | 0,59 | 8 % |
+| Fonctionnaire | 0,05 | 1 % |
+| **Total** | **7,44** | 100 % |
+
+Les entrepreneurs et les étudiants font 91 % de l'écart. C'est cohérent avec les profils.
+
+---
+
+## 5. 7,44, c'est beaucoup ou pas ?
+
+C'est **la** question. 7,44 tout seul ne veut rien dire, il faut une référence.
+
+**L'idée clé :** même dans un monde **sans aucun lien**, le hasard produit un khi-deux qui n'est pas nul. Si on tirait 120 clients au hasard dans un monde sans lien, le khi-deux tournerait **en moyenne autour de 6** pour un tableau 4 × 3.
+
+D'où vient ce 6 ? C'est le **nombre de degrés de liberté** :
+```
+(nombre de lignes - 1) × (nombre de colonnes - 1) = 3 × 2 = 6
+```
+C'est le nombre de cases qu'on peut remplir librement une fois les totaux fixés. Les autres cases se déduisent par soustraction.
+
+Notre 7,44 est donc **juste un peu au-dessus de ce que le hasard produit normalement**. C'est comme les 6 piles sur 10 lancers : rien d'anormal.
+
+### La p-value
+La p-value répond précisément à la question : **si le monde était sans lien, dans quel pourcentage des cas obtiendrait-on un khi-deux de 7,44 ou plus ?**
+
+Réponse de R : **28 %**.
+
+Autrement dit, 28 fois sur 100, le hasard seul produit des écarts au moins aussi grands que les nôtres. C'est trop fréquent pour accuser le métier.
+
+**La règle du seuil de 5 % :** par convention, on ne parle de lien « démontré » que si le hasard ne produirait ce résultat que **moins de 5 fois sur 100**. Ici, 28 > 5 : on ne peut pas affirmer qu'il y a un lien.
+
+⚠️ Ça ne prouve pas non plus qu'il n'y a **aucun** lien. On manque simplement de preuves avec 120 clients. Avec 1200 clients et les mêmes pourcentages, le résultat serait sans doute significatif (voir la pièce : 6/10 contre 600/1000).
+
+### Le vérifier soi-même en R (facultatif mais très parlant)
+On peut **fabriquer** des mondes sans lien en mélangeant la colonne Satisfaction au hasard. La satisfaction de chaque client est alors attribuée au hasard, sans rapport avec son métier.
+
+```r
+khi2_hasard <- replicate(1000, suppressWarnings(
+  chisq.test(table(donnees$Categorie_socioprofessionnelle,
+                   sample(donnees$Satisfaction)))$statistic))
+
+mean(khi2_hasard)           # moyenne des khi-deux du hasard : environ 6
+mean(khi2_hasard >= 7.44)   # proportion de fois où le hasard fait au moins aussi bien : environ 0,28
+hist(khi2_hasard); abline(v = 7.44, col = "red")   # histogramme avec notre valeur en rouge
+```
+- `sample()` mélange la colonne au hasard.
+- `replicate(1000, ...)` répète l'opération 1000 fois.
+- `mean(... >= 7.44)` compte la proportion de mondes sans lien qui dépassent notre valeur. C'est une p-value calculée « à la main ».
+
+---
+
+## 6. Le lien avec l'AFC
+
+```
+khi-deux / nombre de clients = 7,44 / 120 = 0,062
+valeur propre axe 1 + valeur propre axe 2 = 0,0521 + 0,0098 = 0,062
+```
+
+**C'est le même nombre.** On l'appelle l'**inertie totale**.
+
+L'AFC prend l'écart total au monde sans lien (le khi-deux) et le **découpe en axes** :
+- l'axe 1 contient 84 % de cet écart ;
+- l'axe 2 contient les 16 % restants.
+
+Donc :
+- **le test du khi-deux** répond à « **combien** d'écart y a-t-il, et est-ce plus que le hasard ? » ;
+- **l'AFC** répond à « **où** est cet écart, quelles catégories en sont responsables ? ».
+
+Les deux reposent sur le même calcul de départ : les effectifs attendus.
+
+---
+
+## 7. Et si on ne calculait pas tout ça ?
+
+| Si on saute... | Ce qui se passe | Risque concret |
+|---|---|---|
+| **Les profils (B2)** | On compare des nombres bruts : 11 entrepreneurs contre 11 salariés « Faible » | On conclut « même insatisfaction » alors que c'est 48 % contre 26 % |
+| **Les effectifs attendus** | On n'a aucune référence pour dire si un chiffre est « normal » | Impossible de dire qu'une case est anormale. L'AFC elle-même ne pourrait pas exister : elle est construite sur ces écarts |
+| **Le khi-deux et la p-value** | L'AFC tourne quand même et dessine une jolie carte, avec des points qui ont l'air bien séparés | On présente « les entrepreneurs sont insatisfaits » comme un fait. CamerDigital lance une offre coûteuse basée sur ce qui est peut-être du hasard (quelques clients de différence) |
+| **Les attendus < 5** | On ne voit pas que certaines cases sont très petites | On fait trop confiance au test, qui est moins fiable dans ce cas |
+
+**En résumé :** la carte de l'AFC dessine **toujours** quelque chose, même avec des données tirées au hasard. Sans le khi-deux, on ne sait pas si on regarde un vrai phénomène ou du bruit. C'est pour ça que l'énoncé insiste sur la prudence (B5, B6).
+
+---
+## 8. L'inertie, c'est quoi ?
+
+### L'image physique
+En physique, l'inertie mesure à quel point la masse d'un objet est **éloignée de son centre**. Une roue dont le poids est au bord est plus dure à faire tourner qu'une roue dont le poids est au milieu.
+
+L'AFC reprend exactement cette idée, avec :
+- **des points** : chaque catégorie, représentée par son **profil** ;
+- **un centre** : le **profil moyen** ;
+- **une masse** pour chaque point : son **poids** dans la clientèle.
+
+```
+Inertie = somme sur chaque catégorie de (poids × distance au centre²)
+```
+
+**L'inertie mesure à quel point les catégories s'éloignent du profil moyen.**
+- Inertie = 0 : tous les profils sont identiques au profil moyen. Il n'y a aucun lien.
+- Plus elle est grande, plus les catégories se différencient.
+
+### Avec nos chiffres : les entrepreneurs
+
+**1. La distance au centre.** On compare le profil des entrepreneurs au profil moyen, colonne par colonne :
+
+| | Entrepreneurs | Profil moyen | Écart | Écart² / moyenne |
+|---|---|---|---|---|
+| Elevee | 0,174 | 0,217 | -0,043 | 0,0085 |
+| Faible | 0,478 | 0,283 | +0,195 | **0,1340** |
+| Moyenne | 0,348 | 0,500 | -0,152 | 0,0462 |
+| | | | **Distance²** | **0,189** |
+
+On retrouve la même logique que le khi-deux : écart au carré, divisé par la référence. Un écart sur une modalité rare (« Élevée » : 21,7 %) compte donc plus qu'un écart sur une modalité fréquente (« Moyenne » : 50 %). Cette distance s'appelle la **distance du khi-deux**.
+
+**2. Le poids.** Les entrepreneurs font 23 / 120 = **0,192** de la clientèle.
+
+**3. L'inertie des entrepreneurs** = 0,192 × 0,189 = **0,0362**.
+
+### Les 4 catégories
+
+| Catégorie | Poids | Distance² au centre | Inertie | % de l'inertie |
+|---|---|---|---|---|
+| Entrepreneur | 0,192 | 0,189 | 0,0362 | **58 %** |
+| Etudiant | 0,242 | 0,084 | 0,0204 | **33 %** |
+| Salarie_prive | 0,358 | 0,014 | 0,0049 | 8 % |
+| Fonctionnaire | 0,208 | 0,002 | 0,0004 | 1 % |
+| **Total** | | | **0,062** | 100 % |
+
+On retombe sur **0,062 = khi-deux / 120**, et sur les mêmes pourcentages que les parts du khi-deux de la section 4. **L'inertie et le khi-deux sont la même chose**, vue sous deux angles :
+- le khi-deux compte en **nombre de clients** ;
+- l'inertie compte en **proportions**, comme une distance sur une carte.
+
+Ce qu'on lit dans ce tableau :
+- les **salariés du privé** pèsent lourd (35,8 % des clients), mais ils sont **proches du centre**, donc ils comptent peu ;
+- les **entrepreneurs** pèsent moins, mais ils sont **loin du centre**, donc ils dominent.
+
+Sur la carte, on s'attend donc à voir les entrepreneurs loin de l'origine, les étudiants de l'autre côté, et les fonctionnaires presque au centre.
+
+### Et les axes ?
+L'AFC cherche la **direction** dans laquelle les points sont le plus étalés : c'est l'axe 1. Il capte 0,0521 sur 0,062, soit **84 % de l'inertie**. Ensuite, la meilleure direction perpendiculaire donne l'axe 2, avec les 16 % restants.
+
+C'est exactement comme l'ACP, où « % de variance » jouait le même rôle. En AFC, on dit « % d'inertie ».
+
+---
+
+## 9. Qu'apporte l'AFC ? Que perd-on sans elle ?
+
+Avec un petit tableau 4 × 3, on pourrait presque tout lire dans les profils. Alors à quoi sert l'AFC ?
+
+**Ce qu'elle apporte :**
+
+| Apport | Concrètement |
+|---|---|
+| **Une image au lieu de 12 pourcentages** | On voit d'un coup d'œil qui est loin du centre, et qui est proche de qui |
+| **Les lignes et les colonnes sur la même carte** | On voit qu'« Entrepreneur » est du côté de « Faible », et « Etudiant » du côté de « Élevée » |
+| **Une hiérarchie chiffrée** | Les contributions disent qui « fabrique » chaque axe (les entrepreneurs font 58 % de l'inertie) |
+| **Un contrôle de qualité** | Le cos² dit si un point est bien représenté sur la carte ou s'il faut s'en méfier (question B5) |
+| **Des coordonnées réutilisables** | Chaque catégorie reçoit une position chiffrée. C'est ce que K-means utilisera en Partie D |
+| **Le passage aux grands tableaux** | Avec 10 villes × 5 abonnements, on aurait 50 pourcentages : illisible. L'AFC résume le tout en 2 axes |
+
+**Ce qu'elle ne fait pas :**
+- Elle ne dit pas si les écarts sont **réels ou dus au hasard** : c'est le rôle du khi-deux.
+- Elle ne dit pas **pourquoi** : être entrepreneur ne **cause** pas forcément l'insatisfaction (question B6). Ça peut venir d'autre chose, par exemple du type d'abonnement qu'ils choisissent.
+- Quand on garde moins d'axes qu'il n'en existe, on **perd** de l'information. Ici, ce n'est pas le cas : 2 axes = 100 %. Avec un plus grand tableau, ce serait le cas.
+
+**Si on sautait l'AFC :** pour notre petit tableau, l'analyse ne serait pas fausse, juste moins lisible. En revanche, la **Partie D deviendrait impossible**, car elle a besoin des coordonnées de l'AFC.
+
+---
+
+## 10. Ce qu'on retient pour notre TP
+
+1. Les profils montrent deux tendances : les entrepreneurs plus insatisfaits, les étudiants plus satisfaits.
+2. Le khi-deux (7,44, p = 28 %) dit que ces tendances **ne sont pas statistiquement démontrées** avec 120 clients.
+3. On fait quand même l'AFC pour **décri

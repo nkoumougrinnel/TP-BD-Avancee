@@ -1,0 +1,43 @@
+% Schéma de l'architecture Docker et du réseau local
+\begin{tikzpicture}[
+  font=\small,
+  conteneur/.style={draw=bleu, fill=bleu!8, rounded corners=2pt, minimum width=3.7cm, minimum height=1.05cm, align=center},
+  poste/.style={draw=gris, fill=gris!10, rounded corners=2pt, minimum width=2.4cm, minimum height=0.8cm, align=center},
+  volume/.style={draw=vert, fill=vert!8, rounded corners=2pt, align=center, inner sep=5pt, text width=10cm},
+  lien/.style={-{Stealth[length=2mm]}, thick, gris},
+]
+  % ---------- Conteneurs ----------
+  \node[conteneur] (pg)    at (0,0)     {\textbf{PostgreSQL + pgvector}\\\texttt{postgres\_db} : 5432};
+  \node[conteneur] (mongo) at (4.2,0)   {\textbf{MongoDB}\\\texttt{mongo\_db} : 27017};
+  \node[conteneur] (redis) at (8.4,0)   {\textbf{Redis}\\\texttt{redis\_db} : 6379};
+  \node[conteneur] (cass)  at (0,-1.5)  {\textbf{Cassandra}\\\texttt{cassandra\_db} : 9042};
+  \node[conteneur] (neo)   at (4.2,-1.5){\textbf{Neo4j}\\\texttt{neo4j\_db} : 7474, 7687};
+  \node[conteneur] (rs)    at (8.4,-1.5){\textbf{RStudio}\\\texttt{rstudio\_env} : 8787};
+
+  % Réseau Docker
+  \node[draw=bleu, dashed, rounded corners=4pt, fit=(pg)(redis)(cass)(rs), inner sep=7pt, inner ysep=14pt, yshift=4pt] (reseau) {};
+  \node[bleu, font=\footnotesize\bfseries, anchor=north west] at (reseau.north west) {Réseau Docker (Compose)};
+
+  % ---------- Volumes ----------
+  \node[volume, below=0.8cm of reseau] (vol)
+    {\textbf{Volumes} (dossiers de l'hôte)\\\texttt{postgres/}, \texttt{mongodb/data}, \texttt{cassandra/data}, \texttt{neo4j/data}, \texttt{rstudio/home}\\(Redis n'a pas de volume)};
+  \draw[vert, thick, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (reseau.south) -- node[right, font=\footnotesize] {persistance} (vol.north);
+
+  % ---------- Machine hôte ----------
+  \node[draw=noir, thick, rounded corners=6pt, fit=(reseau)(vol), inner sep=10pt, inner ysep=16pt, yshift=6pt] (hote) {};
+  \node[font=\bfseries, anchor=north west] at (hote.north west) {Machine hôte (Docker)};
+
+  % ---------- Postes des membres ----------
+  \node[poste] (m1) at (0.3,4.0)  {Membre 2};
+  \node[poste] (m2) at (3.0,4.0)  {Membre 3};
+  \node[poste] (m3) at (5.7,4.0)  {Membre 4};
+  \node[poste] (m4) at (8.4,4.0)  {Membre 5};
+  \node[draw=gris, dashed, rounded corners=4pt, fit=(m1)(m4), inner sep=6pt, inner ysep=12pt, yshift=4pt] (lan) {};
+  \node[gris, font=\footnotesize\bfseries, anchor=north west] at (lan.north west) {Réseau local};
+
+  \foreach \m in {m1,m2,m3,m4}
+    \draw[lien] (\m.south) -- (\m.south |- hote.north);
+
+  \node[gris, font=\footnotesize, fill=white, inner sep=2pt, anchor=west]
+    at ($(lan.south east)!0.5!(lan.south east |- hote.north) + (0.15,0)$) {\shortstack[l]{accès externe :\\\texttt{<IP hôte>:<port>}}};
+\end{tikzpicture}

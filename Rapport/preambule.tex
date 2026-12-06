@@ -1,0 +1,70 @@
+% ============ Préambule : packages et réglages communes ============
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning, fit, backgrounds, calc, arrows.meta}
+\definecolor{bleu}{RGB}{31,78,121}
+\definecolor{vert}{RGB}{46,125,50}
+\definecolor{gris}{RGB}{96,96,96}
+\definecolor{noir}{RGB}{30,30,30}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+% Chapitres sans numéro : "Introduction", "TP1 : ..." (ni "Chapitre", ni "1")
+\titleformat{\chapter}[hang]{\Huge\bfseries}{}{0pt}{}
+\titlecontents{chapter}[0pt]{\addvspace{1em}\bfseries}{}{}{\hfill\contentspage}
+% Sections numérotées 1, 2, 3... dans chaque chapitre (au lieu de 3.1, 3.2...)
+\renewcommand{\thesection}{\arabic{section}}
+% Figures et tableaux numérotés 1, 2, 3... sur tout le rapport
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5em}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- En-tête et pied de page ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Bases de Données Avancées}
+\fancyhead[R]{ITT3-IR}
+\fancyfoot[C]{\thepage}
+
+% ---------- Style du code ----------
+\definecolor{fondcode}{gray}{0.96}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{fondcode},
+  frame=single, rulecolor=\color{gray!40},
+  breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false,
+  numbers=left, numberstyle=\tiny\color{gray},
+  extendedchars=true, inputencoding=utf8,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {É}{{\'E}}1 {×}{{$\times$}}1
+}
+\lstdefinelanguage{R}{morekeywords={function,for,in,if,else,return,library,TRUE,FALSE},
+  sensitive=true, morecomment=[l]\#, morestring=[b]"}
+\lstdefinelanguage{JavaScript}{morekeywords={db,const,let,var,function,return,true,false},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+
+% ---------- Dépôt du projet ----------
+\newcommand{\depot}{https://github.com/nkoumougrinnel/TP-BD-Avancee}
+% Lien vers un fichier ou dossier du dépôt : \fichier{TP3/guide.md}
+\newcommand{\fichier}[1]{\href{\depot/tree/main/#1}{\texttt{#1}}}
+
+% ---------- Réponses et limites (texte simple, sans encadré) ----------
+\newcommand{\reponse}{\par\smallskip\noindent\textbf{Réponse.} }
+\newcommand{\limite}{\par\smallskip\noindent\textbf{Limite.} }
+
+% Note de travail à SUPPRIMER avant le rendu
+\newcommand{\afaire}[1]{\textcolor{red}{\textbf{[À FAIRE : #1]}}}

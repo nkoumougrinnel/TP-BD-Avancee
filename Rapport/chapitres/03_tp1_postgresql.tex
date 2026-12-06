@@ -1,0 +1,30 @@
+\chapter{TP1 : Administration PostgreSQL}
+% Sources : TP1/enonce.md, TP1/enterprise_tp.sql, TP1/partie_indivi.md
+
+\noindent\textit{Fichiers du dépôt : \fichier{TP1}.}
+
+\section{Contexte et modèle de données}
+\afaire{Schéma relationnel : clients, utilisateurs, produits, commandes (figures/tp1\_schema.png).}
+
+\section{Partie commune}
+\subsection{Création de la base}
+\afaire{Extraits SQL + capture.}
+\subsection{Rôles et privilèges}
+\afaire{role\_commercial, role\_stock, role\_comptabilite, role\_logistique, role\_supervision : tableau rôle / droits + tests d'accès refusé.}
+\subsection{Recherche sémantique avec pgvector}
+\afaire{Extension, colonne vectorielle, embeddings, recherche des produits proches.}
+
+\section{Mission Groupe 4 : concurrence sur les stocks}
+\subsection{Sans verrouillage}
+\afaire{Deux sessions, deux commandes du dernier exemplaire : ce qui se passe.}
+\subsection{Avec \texttt{SELECT ... FOR UPDATE}}
+\afaire{Comparaison avant/après, rôle de COMMIT et ROLLBACK.}
+\subsection{READ COMMITTED et SERIALIZABLE}
+\afaire{Scénario et différences observées.}
+\subsection{Stock et alternatives par recherche vectorielle}
+\afaire{Requête stock < moyenne, produits similaires, vérification du stock.}
+
+\reponse \afaire{(question 11) Pourquoi une recherche vectorielle ne remplace ni le verrouillage ni la vérification du stock.}
+
+\section{Discussion et limites}
+\afaire{}
